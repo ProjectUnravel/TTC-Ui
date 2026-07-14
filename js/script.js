@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded',function(){
+﻿document.addEventListener('DOMContentLoaded',function(){
   // set year in footers
   document.querySelectorAll('#year,#year2,#year3,#year4,#year5').forEach(el=>{if(el) el.textContent=new Date().getFullYear()});
 
@@ -117,10 +117,9 @@ document.addEventListener('DOMContentLoaded',function(){
 
       if(firstInvalid){ firstInvalid.focus(); return; }
 
-      // all good — simulate submit
-      alert('Registration submitted — thank you!');
-      regForm.reset();
-      // clear errors display
+      // Validation passed — do NOT preventDefault or reset here.
+      // The page's own submit listener (in register.html) handles the API call.
+      // Only clear error display state; let the event continue to the next listener.
       regForm.querySelectorAll('input, select').forEach(i=>clearFieldError(i));
     });
     

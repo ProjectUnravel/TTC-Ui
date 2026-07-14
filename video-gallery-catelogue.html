@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -53,6 +53,7 @@
   </div>
 </main>
 
+<script src="js/config.js"></script>
 <script>
 const eventsContainer = document.getElementById("eventsContainer");
 const spinner = document.getElementById("loadingSpinner");
@@ -62,7 +63,7 @@ const fallbackBanner = "assets/images/event-1.svg";
 async function loadPastEvents() {
   spinner.classList.remove("d-none");
 
-  const res = await fetch("https://ttc-gateway.runasp.net/api/ttc/events/past");
+  const res = await fetch(TTC_CONFIG.url(TTC_CONFIG.ENDPOINTS.PAST_EVENTS));
   const data = await res.json();
 
   spinner.classList.add("d-none");

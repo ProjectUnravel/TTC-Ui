@@ -1,0 +1,257 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment Confirmation — Today's Timothy</title>
+  <meta name="description" content="Payment confirmation and verification.">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #f6fbff 0%, #eef4f9 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .confirmation-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .confirmation-card {
+      max-width: 540px;
+      width: 100%;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 16px 50px rgba(16,24,40,0.08);
+      overflow: hidden;
+      text-align: center;
+    }
+    .confirmation-card .card-header-area {
+      padding: 3rem 2rem 1.5rem;
+    }
+    .status-icon {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      margin-bottom: 1rem;
+    }
+    .status-icon.loading { background: #e8f0fe; color: #125e8a; }
+    .status-icon.success { background: #e6f9ed; color: #1a8754; }
+    .status-icon.error   { background: #fdeaea; color: #d94545; }
+    .status-icon i { font-size: 2.5rem; }
+    .status-icon.loading i { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .confirmation-card h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: .5rem; }
+    .confirmation-card .subtitle { color: #6b6b6b; font-size: 1rem; margin-bottom: 0; }
+    .confirmation-card .card-body-area { padding: 1.5rem 2rem 2.5rem; }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: .6rem 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: .95rem;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-row .label { color: #6b6b6b; }
+    .detail-row .value { font-weight: 600; color: #0b1320; }
+    .whatsapp-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      margin-top: 1.25rem;
+      padding: .75rem 1.5rem;
+      background: #25d366;
+      color: #fff;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+    .whatsapp-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37,211,102,0.3);
+      color: #fff;
+    }
+    .btn-retry { margin-top: 1.25rem; }
+    .skeleton-shimmer {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e6e6e6 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 6px;
+      height: 20px;
+      margin-bottom: .5rem;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-transparent py-3">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-primary" href="index.html">Today's timothy</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center position-relative">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="galleryDropdown" role="button" data-bs-toggle="dropdown">Gallery</a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="photo-gallery-catelogue.html">Photo Gallery</a></li>
+              <li><a class="dropdown-item" href="video-gallery-catelogue.html">Video Gallery</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="events.html">Events</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="confirmation-wrap">
+    <div class="confirmation-card">
+      <div id="loadingState">
+        <div class="card-header-area">
+          <div class="status-icon loading"><i class="fa fa-spinner"></i></div>
+          <h1>Verifying Payment</h1>
+          <p class="subtitle">Please wait while we confirm your payment...</p>
+        </div>
+        <div class="card-body-area">
+          <div class="skeleton-shimmer"></div>
+          <div class="skeleton-shimmer"></div>
+          <div class="skeleton-shimmer" style="width: 60%; margin: 0 auto;"></div>
+        </div>
+      </div>
+
+      <div id="successState" style="display:none;">
+        <div class="card-header-area">
+          <div class="status-icon success"><i class="fa fa-check-circle"></i></div>
+          <h1>Payment Confirmed!</h1>
+          <p class="subtitle">Your registration and payment have been verified successfully.</p>
+        </div>
+        <div class="card-body-area">
+          <div class="detail-row">
+            <span class="label">Reference</span>
+            <span class="value" id="successRef"></span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Status</span>
+            <span class="value text-success">Successful</span>
+          </div>
+          <a class="whatsapp-link" href="https://chat.whatsapp.com/GrHfxM4WQGx381mAApq2wl?mode=gi_t" target="_blank">
+            <i class="fa fa-whatsapp"></i> Join our WhatsApp Group
+          </a>
+          <div class="mt-3">
+            <a href="events.html" class="btn btn-outline-primary btn-sm">Back to Events</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="errorState" style="display:none;">
+        <div class="card-header-area">
+          <div class="status-icon error"><i class="fa fa-times-circle"></i></div>
+          <h1 id="errorTitle">Payment Verification Failed</h1>
+          <p class="subtitle" id="errorMessage">We could not verify your payment. Please try again or contact support.</p>
+        </div>
+        <div class="card-body-area">
+          <div class="detail-row">
+            <span class="label">Reference</span>
+            <span class="value" id="errorRef"></span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Status</span>
+            <span class="value text-danger">Failed</span>
+          </div>
+          <button class="btn btn-primary btn-retry" id="retryBtn">
+            <i class="fa fa-redo me-1"></i> Retry Verification
+          </button>
+          <div class="mt-2">
+            <a href="events.html" class="btn btn-outline-secondary btn-sm">Back to Events</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script>
+    const loadingState = document.getElementById("loadingState");
+    const successState = document.getElementById("successState");
+    const errorState   = document.getElementById("errorState");
+    const successRef   = document.getElementById("successRef");
+    const errorRef     = document.getElementById("errorRef");
+    const errorTitle   = document.getElementById("errorTitle");
+    const errorMessage = document.getElementById("errorMessage");
+    const retryBtn     = document.getElementById("retryBtn");
+
+    let currentReference = null;
+
+    function showState(state) {
+      loadingState.style.display = "none";
+      successState.style.display = "none";
+      errorState.style.display   = "none";
+      if (state === "loading") loadingState.style.display = "block";
+      if (state === "success")  successState.style.display = "block";
+      if (state === "error")    errorState.style.display   = "block";
+    }
+
+    function getPaymentReference() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("paymentReference");
+    }
+
+    async function verifyPayment() {
+      currentReference = getPaymentReference();
+
+      if (!currentReference) {
+        errorTitle.textContent = "Missing Payment Reference";
+        errorMessage.textContent = "No payment reference was found in the URL. Please go back and try again.";
+        showState("error");
+        return;
+      }
+
+      showState("loading");
+
+      try {
+        const verifyUrl = TTC_CONFIG.urlWithQuery(TTC_CONFIG.ENDPOINTS.VERIFY_PAYMENT, { paymentReference: currentReference });
+
+        const res = await fetch(verifyUrl);
+        const data = await res.json();
+
+        if (data.status === true) {
+          successRef.textContent = currentReference;
+          showState("success");
+        } else {
+          errorRef.textContent = currentReference;
+          errorMessage.textContent = data.message || "Payment verification returned an unsuccessful status.";
+          showState("error");
+        }
+      } catch (err) {
+        console.error(err);
+        errorRef.textContent = currentReference || "\u2014";
+        errorTitle.textContent = "Connection Error";
+        errorMessage.textContent = "An error occurred while verifying your payment. Please check your connection and try again.";
+        showState("error");
+      }
+    }
+
+    retryBtn.addEventListener("click", verifyPayment);
+
+    verifyPayment();
+  </script>
+</body>
+</html>
