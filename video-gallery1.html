@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -61,6 +61,7 @@
   <div class="video-grid" id="videoGrid"></div>
 </main>
 
+<script src="js/config.js"></script>
 <script>
 const params = new URLSearchParams(window.location.search);
 const eventId = params.get("eventId");
@@ -85,7 +86,7 @@ function toEmbedUrl(url) {
 }
 
 async function loadEvent() {
-  const res = await fetch(`https://ttc-gateway.runasp.net/api/ttc/events/${eventId}`);
+  const res = await fetch(TTC_CONFIG.url(TTC_CONFIG.ENDPOINTS.EVENT_DETAIL, eventId));
   const data = await res.json();
 
   if (!data.status) {
@@ -98,7 +99,7 @@ async function loadEvent() {
 }
 
 async function loadVideos() {
-  const res = await fetch(`https://ttc-gateway.runasp.net/api/ttc/events/gallery?eventId=${eventId}&mediaType=1`);
+  const res = await fetch(TTC_CONFIG.urlWithQuery(TTC_CONFIG.ENDPOINTS.GALLERY, { eventId: eventId, mediaType: 1 }));
   const data = await res.json();
 
   spinner.style.display = "none";

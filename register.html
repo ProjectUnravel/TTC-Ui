@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 
 <head>
@@ -185,6 +185,8 @@
 
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/script.js"></script>
 
   <script>
@@ -206,12 +208,12 @@
   </script>
 
   <script>
-    const EVENT_API_BASE = "https://ttc-gateway.runasp.net/api/ttc/events";
-    const REGISTRATION_API = "https://ttc-gateway.runasp.net/api/ttc/eventregistrations";
-    const REGISTRATION_DEADLINE = new Date("2026-03-15T16:00:00");
 
-    function isRegistrationClosed() {
-      return new Date() > REGISTRATION_DEADLINE;
+    function isRegistrationClosed(event) {
+      if (!event.registrationDeadline) return false;
+      const deadline = new Date(event.registrationDeadline);
+      if (isNaN(deadline) || deadline.getFullYear() <= 1) return false;
+      return new Date() > deadline;
     }
 
     const eventDetailsDiv = document.getElementById("eventDetails");
@@ -224,6 +226,8 @@
     const statusModalBody = document.getElementById("statusModalBody");
 
     let currentEventId = null;
+    let currentEventIsPaid = false;
+    // let currentEventIsPaid = false;
 
     // ---------- UTIL ----------
     function getEventIdFromUrl() {
@@ -260,7 +264,7 @@
       try {
         showSpinner();
 
-        const res = await fetch(`${EVENT_API_BASE}/${eventId}`);
+        const res = await fetch(TTC_CONFIG.url(TTC_CONFIG.ENDPOINTS.EVENT_DETAIL, eventId));
         const data = await res.json();
 
         // Must check boolean status
@@ -272,10 +276,11 @@
         }
 
         currentEventId = data.results.id;
+        currentEventIsPaid = data.results.isPaid === true;
         renderEventCard(data.results);
         hideSpinner();
 
-        if (isRegistrationClosed()) {
+        if (isRegistrationClosed(data.results)) {
           new bootstrap.Modal(document.getElementById("regClosedModal")).show();
         } else {
           enableSubmit();
@@ -342,7 +347,7 @@
         submitButton.disabled = true;
         showSubmitSpinner();
 
-        const res = await fetch(REGISTRATION_API, {
+        const res = await fetch(TTC_CONFIG.url(TTC_CONFIG.ENDPOINTS.REGISTRATIONS), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
@@ -355,6 +360,11 @@
         if (!data.status) {
           showStatus("Registration Failed", data.message || "Unable to register.", false);
           submitButton.disabled = false;
+          return;
+        }
+
+        if (currentEventIsPaid && data.results && data.results.reference) {
+          payWithPaystack(data.results);
           return;
         }
 
@@ -385,6 +395,25 @@
     </div>
   `;
       statusModal.show();
+    }
+
+    // ---------- PAYSTACK INLINE PAYMENT ----------
+    function payWithPaystack(regResult) {
+      const handler = PaystackPop.setup({
+        key: TTC_CONFIG.PAYSTACK_PUBLIC_KEY,
+        email: document.getElementById("email").value.trim(),
+        amount: regResult.amount,
+        currency: "NGN",
+        ref: regResult.reference,
+        onClose: function() {
+          showStatus("Payment Pending", "You closed the payment window. Your registration was received but payment is incomplete. Please try again from the events page.", false);
+          submitButton.disabled = false;
+        },
+        callback: function(response) {
+          window.location.href = "payment-confirmation.html?paymentReference=" + encodeURIComponent(response.reference);
+        }
+      });
+      handler.openIframe();
     }
 
     // ---------- INIT ----------

@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -106,6 +106,7 @@
   </div>
 </div>
 
+<script src="js/config.js"></script>
 <script>
 const params = new URLSearchParams(window.location.search);
 const eventId = params.get("eventId");
@@ -129,14 +130,14 @@ if (!eventId) {
 }
 
 async function loadEvent() {
-  const res = await fetch(`https://ttc-gateway.runasp.net/api/ttc/events/${eventId}`);
+  const res = await fetch(TTC_CONFIG.url(TTC_CONFIG.ENDPOINTS.EVENT_DETAIL, eventId));
   const data = await res.json();
   titleEl.textContent = data.results.name;
   descEl.textContent = data.results.description || "";
 }
 
 async function loadGallery() {
-  const res = await fetch(`https://ttc-gateway.runasp.net/api/ttc/events/gallery?eventId=${eventId}&mediaType=0`);
+  const res = await fetch(TTC_CONFIG.urlWithQuery(TTC_CONFIG.ENDPOINTS.GALLERY, { eventId: eventId, mediaType: 0 }));
   const data = await res.json();
 
   spinner.style.display = "none";
