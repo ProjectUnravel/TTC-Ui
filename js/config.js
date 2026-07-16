@@ -6,8 +6,8 @@
 
 const TTC_CONFIG = {
   // ---- Backend API ----
-  // API_BASE_URL: "https://ttc-gateway.runasp.net/api/ttc",
-  API_BASE_URL: "https://localhost:44318/api/ttc",
+  API_BASE_URL: "https://ttc-gateway.runasp.net/api/ttc",
+  // API_BASE_URL: "https://localhost:44318/api/ttc",
 
   // ---- Paystack ----
   PAYSTACK_PUBLIC_KEY: "pk_test_1aaaf89cad8922f482442b132b16283c80870947",
