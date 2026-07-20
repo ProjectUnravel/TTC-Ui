@@ -10,7 +10,8 @@ const TTC_CONFIG = {
   // API_BASE_URL: "https://localhost:44318/api/ttc",
 
   // ---- Paystack ----
-  PAYSTACK_PUBLIC_KEY: "pk_test_1aaaf89cad8922f482442b132b16283c80870947",
+  // PAYSTACK_PUBLIC_KEY: "pk_test_1aaaf89cad8922f482442b132b16283c80870947",
+  PAYSTACK_PUBLIC_KEY: "pk_live_a9c0e3f705882df1cbe7e7098a871870d5fa731b",
 
   // ---- Endpoint paths (relative to API_BASE_URL) ----
   ENDPOINTS: {
@@ -40,5 +41,11 @@ const TTC_CONFIG = {
     if (!params) return base;
     const qs = new URLSearchParams(params).toString();
     return qs ? base + "?" + qs : base;
-  }
+  },
+
+  NEAREST_BUSTOPS:[
+    "Mile2",
+    "Orile",
+    "Trade fair"
+  ]
 };
