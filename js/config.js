@@ -44,8 +44,8 @@ const TTC_CONFIG = {
   },
 
   NEAREST_BUSTOPS:[
-    "Mile2",
-    "Orile",
-    "Trade fair"
+    "Wilmer",
+    "Mile-Two",
+    "Second Rainbow"
   ]
 };
