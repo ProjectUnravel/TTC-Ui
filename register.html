@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  
+
   <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -105,7 +105,7 @@
               </label>
 
               <label for="church" class="field">
-                <span class="field-label">Church  <span class="required">*</span></span>
+                <span class="field-label">Church <span class="required">*</span></span>
                 <input id="church" name="church" type="text" required placeholder=" ">
                 <span class="field-icon"><i class="fa fa-exclamation-circle"></i></span>
                 <!-- <div class="field-error" data-for="church">Please enter your church or group.</div> -->
@@ -117,6 +117,15 @@
                   <option value="">Select gender</option>
                   <option value="Female">Female</option>
                   <option value="Male">Male</option>
+                </select>
+                <span class="field-icon"><i class="fa fa-exclamation-circle"></i></span>
+                <!-- <div class="field-error" data-for="gender">Select a gender.</div> -->
+              </label>
+
+              <label for="bustop" class="field">
+                <span class="field-label">Nearest Bustop <span class="required">*</span></span>
+                <select id="bustop" name="bustop" class="form-select" required>
+                  <option value="">Select nearest bustop</option>
                 </select>
                 <span class="field-icon"><i class="fa fa-exclamation-circle"></i></span>
                 <!-- <div class="field-error" data-for="gender">Select a gender.</div> -->
@@ -193,8 +202,10 @@
     const dobInput = document.getElementById("dob");
 
     // Set min date = today (prevents future years)
-    const today = new Date(2007, 3, 13).toISOString().split("T")[0];
-    dobInput.min = today;
+    const baseYear = new Date(2007, 3, 13).toISOString().split("T")[0];
+    const today = new Date().toISOString().split('T')[0];
+    dobInput.min = baseYear;
+    dobInput.max = today;
 
     const submitSpinner = document.getElementById("submitSpinner");
 
@@ -205,6 +216,27 @@
     function hideSubmitSpinner() {
       submitSpinner.style.display = "none";
     }
+
+    function mapNearestBustops() {
+      // 1. Grab the HTML select element by its ID
+      const selectElement = document.getElementById('bustop');
+     
+
+      TTC_CONFIG.NEAREST_BUSTOPS.forEach(stop => {
+        // Create a new <option> element
+        const option = document.createElement('option');
+
+        // Set the value (what gets sent to the server) and the text (what the user sees)
+        option.value = stop;
+        option.textContent = stop;
+
+        // Append the option to the select element
+        selectElement.appendChild(option);
+      });
+
+    }
+    mapNearestBustops();
+
   </script>
 
   <script>
@@ -335,10 +367,11 @@
         church: document.getElementById("church").value.trim(),
         dateOfBirth: document.getElementById("dob").value,
         gender: mapGender(document.getElementById("gender").value),
+        nearestBustop: document.getElementById("bustop").value.trim(),
         eventId: currentEventId
       };
 
-      if(!payload.firstName || !payload.lastName  || !payload.phoneNumber || !payload.church || !payload.dateOfBirth || payload.gender === undefined) {
+      if (!payload.nearestBustop || !payload.firstName || !payload.lastName || !payload.phoneNumber || !payload.church || !payload.dateOfBirth || payload.gender === undefined) {
         showStatus("Validation Error", "Please fill in all required fields marked as (*)", false);
         return;
       }
@@ -391,7 +424,7 @@
       statusModalBody.innerHTML = `
     <div class="alert ${success ? "alert-success" : "alert-danger"} mb-0">
       ${message}
-    ${success ? '<p style="padding-top:3px;"><i class="fa fa-whatsapp-square"></i><a href="https://chat.whatsapp.com/GrHfxM4WQGx381mAApq2wl?mode=gi_t" target="_blank">Click here to join our WhatsApp Group chat</a> </p>': ''}
+    ${success ? '<p style="padding-top:3px;"><i class="fa fa-whatsapp-square"></i><a href="https://chat.whatsapp.com/GrHfxM4WQGx381mAApq2wl?mode=gi_t" target="_blank">Click here to join our WhatsApp Group chat</a> </p>' : ''}
     </div>
   `;
       statusModal.show();
@@ -405,11 +438,11 @@
         amount: regResult.amount,
         currency: "NGN",
         ref: regResult.reference,
-        onClose: function() {
+        onClose: function () {
           showStatus("Payment Pending", "You closed the payment window. Your registration was received but payment is incomplete. Please try again from the events page.", false);
           submitButton.disabled = false;
         },
-        callback: function(response) {
+        callback: function (response) {
           window.location.href = "payment-confirmation.html?paymentReference=" + encodeURIComponent(response.reference);
         }
       });
