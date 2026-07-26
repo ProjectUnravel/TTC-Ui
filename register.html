@@ -130,6 +130,13 @@
                 <span class="field-icon"><i class="fa fa-exclamation-circle"></i></span>
                 <!-- <div class="field-error" data-for="gender">Select a gender.</div> -->
               </label>
+
+              <label for="voucher" class="field">
+                <span class="field-label">Voucher </span>
+                <input id="voucher" name="voucher" type="text" required placeholder=" ">
+                <span class="field-icon"><i class="fa fa-exclamation-circle"></i></span>
+                <!-- <div class="field-error" data-for="voucher">Please enter your voucher or group.</div> -->
+              </label>
             </div>
 
             <div id="submitSpinner" class="text-center my-3" style="display:none;">
@@ -365,6 +372,7 @@
         email: document.getElementById("email").value.trim(),
         phoneNumber: document.getElementById("phone").value.trim(),
         church: document.getElementById("church").value.trim(),
+        voucher: document.getElementById("voucher").value.trim(),
         dateOfBirth: document.getElementById("dob").value,
         gender: mapGender(document.getElementById("gender").value),
         nearestBustop: document.getElementById("bustop").value.trim(),
